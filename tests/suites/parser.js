@@ -93,4 +93,20 @@ exports.run = async ({ browser, base, t }) => {
   t.check('…the raw text is trimmed after the Total: line', neg.tail === true);
   t.check('…and archiving/importing keeps the minus sign (net SL is not clamped to 0)', neg.kept === -897);
   await negPage.close();
+
+  /* ---- research names are not limited to a list of characters: decimal commas ("8,8 cm Flak 37") and non-Latin look-alikes ("57х438", Cyrillic х) are real ---- */
+  t.scope('parser › research names');
+  const namesPage = await newPage(browser); await namesPage.goto(base + 'wt-log-analyzer.html');
+  const nm = await namesPage.evaluate(() => {
+    const block = 'Victory in the [Domination] Sweden mission!\n\nResearched unit: \n8,8 cm Flak 37 Sfl.: 3000 RP\nBegleitpanzer 57 - 57х438 HE-VT: 100 RP\n\nResearching progress: \n8,8 cm Flak 37 Sfl. - Rangefinder: 75 RP\nLeopard 2K (Test): 5163 RP + earned in the previous battles: 15474 RP\n7.5 cm KwK 40, short: 12 RP\n\nSession: 4ad212e8003b6e2d\nTotal: 100 SL, 50 CRP, 50 RP\n';
+    const m = parseLog(block)[0], d = parseDetail(m.raw);
+    const simple = l => l.map(x => [x.name, x.rp]);
+    return { summary: { researched: simple(m.researched), researching: simple(m.researching) }, detail: { researched: simple(d.researched), researching: simple(d.researching) } };
+  });
+  const wantRes = [['8,8 cm Flak 37 Sfl.', 3000], ['Begleitpanzer 57 - 57х438 HE-VT', 100]];
+  const wantProg = [['8,8 cm Flak 37 Sfl. - Rangefinder', 75], ['Leopard 2K (Test)', 20637], ['7.5 cm KwK 40, short', 12]];
+  t.check('a research target keeps its comma ("8,8 cm Flak 37 Sfl.") and a non-Latin letter (Cyrillic х in "57х438")', JSON.stringify(nm.summary.researched) === JSON.stringify(wantRes), JSON.stringify(nm.summary.researched));
+  t.check('module progress names keep commas too, and "earned in the previous battles" still joins the vehicle before it', JSON.stringify(nm.summary.researching) === JSON.stringify(wantProg), JSON.stringify(nm.summary.researching));
+  t.check('the detail parser reads exactly the same names and figures as the summary parser', JSON.stringify(nm.detail) === JSON.stringify(nm.summary), JSON.stringify(nm.detail));
+  await namesPage.close();
 };

@@ -6,18 +6,20 @@
 // The small summary stored beside each archived match so lists can be built without
 // decompressing or re-parsing it. Bump SUMMARY_VERSION whenever parseLog's summary
 // fields change meaning — stored summaries with an older version are rebuilt from the raw text.
-const SUMMARY_VERSION = 2; // 2: net SL may be negative (a match whose repairs cost more than it earned)
+const SUMMARY_VERSION = 3; // 2: net SL may be negative (a match whose repairs cost more than it earned); 3: research names keep commas and non-Latin letters
 function summaryOf(m) {
   return { pv: SUMMARY_VERSION, result: m.result, mode: m.mode, mission: m.mission, netSL: m.netSL,
     totalRP: m.totalRP, timeSec: m.timeSec, researched: m.researched, researching: m.researching };
 }
 
-const RP_NAME_CHAR = /[A-Za-z0-9À-ÿ'".\-() ]/;
+// A research name is everything before the colon, back to the previous figure or a " + " (never a colon, a plus or a line break). It must not be a list of
+// allowed characters: names use decimal commas ("8,8 cm Flak 37 Sfl.") and non-Latin look-alike letters ("57х438" with a Cyrillic х).
+const RP_NAME_CHAR = /[^:+\r\n]/;
 
 // "Vehicle: 5016 RP + earned in the previous battles: 15474 RP": the second figure is progress on that same vehicle, so it joins its entry.
 const CARRIED_OVER = /^earned in the previous battles$/i;
 
-// Lines like "Leopard 2K: 5163 RP". The name is the run of allowed characters
+// Lines like "Leopard 2K: 5163 RP". The name is the run of name characters
 // directly before the colon.
 function parseRpLines(section) {
   const out = [];
@@ -28,7 +30,7 @@ function parseRpLines(section) {
     while ((lm = re.exec(line)) !== null) {
       let i = lm.index;
       while (i > lastEnd && RP_NAME_CHAR.test(line[i - 1])) i--;
-      const name = line.slice(i, lm.index).trim();
+      const name = line.slice(i, lm.index).replace(/^[\s,;]+/, '').trim();   // a leading comma can only be the separator after a previous figure on the same line
       const rp = parseInt(lm[1].replace(/,/g, ''));
       if (name && rp) {
         if (!CARRIED_OVER.test(name)) out.push({ name, rp });
