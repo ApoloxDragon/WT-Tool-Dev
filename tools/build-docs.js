@@ -40,7 +40,8 @@ const PAGES = [
   ['how-it-works.md', 'How it works'],
   ['glossary.md', 'Glossary'],
   ['colour-customisation.md', 'Design record: colours'],
-  ['DRAFT-docs-link-in-app.md', 'Draft: docs link in the app']
+  ['DRAFT-docs-link-in-app.md', 'Draft: docs link in the app'],
+  ['DRAFT-graph-section.md', 'Draft: graph section (Basic view)']
 ];
 const slugOf = f => f.replace(/\.md$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const headSlug = t => t.toLowerCase().replace(/[`*_]/g, '').replace(/[^\p{L}\p{N} -]/gu, '').trim().replace(/ /g, '-');

@@ -60,6 +60,7 @@ th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-a
 <a href="#glossary">Glossary</a>
 <a href="#colour-customisation">Design record: colours</a>
 <a href="#draft-docs-link-in-app">Draft: docs link in the app</a>
+<a href="#draft-graph-section">Draft: graph section (Basic view)</a>
 </nav>
 <main>
 <section>
@@ -835,6 +836,16 @@ th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-a
 <h2 id="draft-docs-link-in-app-open-questions">Open questions</h2>
 <ol><li>Should the link open in the same tab or a new one?</li><li>Should the docs be cached for offline use (adds size to the first visit)?</li><li>Should the docs follow the user's saved colour theme? (They currently use a fixed light/dark style that follows the device setting, because the docs page has no scripts.)</li><li>Spanish version of the docs first or later?</li></ol>
 <p>Nothing here is built until these are decided.</p>
+</section>
+<section>
+<h1 id="draft-graph-section">DRAFT: GRAPH section (Basic view)</h1>
+<p>Status: draft for the owner to review. Not merged into the user docs, tutorial or tests yet.</p>
+<h2 id="draft-graph-section-what-it-does">What it does</h2>
+<p>A new GRAPH section sits under the battle-type split. The user picks what to graph (wins vs defeats, RP per match, net SL per match, time played) and the graph type (line by match order, or a histogram). It draws on a canvas from the matches the tool already counted, repeats removed. It also shows n, min, max and the mean. Histogram classes use Sturges (k = ceil(1 + 3.322 log10 n)), width c = A / k not rounded, and the last class runs to the maximum.</p>
+<h2 id="draft-graph-section-privacy">Privacy</h2>
+<p>Everything is computed and drawn in the page. No network request, no storage, no markup built from log text (canvas plus textContent only). The <code>clientside</code> and <code>security</code> suites pass with it.</p>
+<h2 id="draft-graph-section-open-items-for-the-owner">Open items for the owner</h2>
+<ol><li><strong>Size budget: resolved.</strong> First-visit text was 58.0 KB gzipped against a 56 KB budget (core bundle 31.5 KB, under its 32 KB limit). The owner raised the first-visit budget to 64 KB, so the graph code stays in the main bundle.</li><li>Tutorial: no step for the GRAPH section yet.</li><li>User docs: <code>docs/basic-view.md</code> and the controls reference do not mention it yet (then <code>node tools/build-docs.js</code>).</li><li>Tests: no dedicated graph suite yet (checks wanted: the canvas draws, the note matches the data, the type box is disabled for wins vs defeats, repeats are not counted).</li><li>Exported HTML reports do not include the graph.</li></ol>
 </section>
 </main>
 </div>

@@ -81,7 +81,7 @@ Key modules: `util.js` (escaping, limits, sanitising), `parser.js` / `detail-par
 - Does it export a file? It must carry only what the user already sees, with its own strict CSP.
 
 ## 7. Performance and resilience budgets
-First-visit text under 56 KB gzipped; core bundle under 32 KB gzipped; extras under 14 KB; the app must stay usable on a 4–6× slower CPU and a slow 3G link; the Basic table caps at 200 rows; large sessions must not freeze the page. The `build` and `perf` suites enforce the numbers.
+First-visit text under 64 KB gzipped; core bundle under 32 KB gzipped; extras under 14 KB; the app must stay usable on a 4–6× slower CPU and a slow 3G link; the Basic table caps at 200 rows; large sessions must not freeze the page. The `build` and `perf` suites enforce the numbers.
 
 ## 8. Things that look tempting but are wrong here
 - "Let's add analytics to see usage." No.
