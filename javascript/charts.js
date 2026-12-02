@@ -5,19 +5,21 @@
 // setGraphMatches() / clearGraph() when this file has loaded, and this file picks up an analysis that was already done.
 const GRAPH_ROLL = 10, GRAPH_WIN_ROLL = 20, GRAPH_TOP = 10;
 const gMin = m => (m.timeSec > 0 ? m.timeSec / 60 : null);
-const GT = { line: 'Line (match by match)', avg: `Moving average (last ${GRAPH_ROLL})`, cum: 'Running total', hist: 'Histogram (classes)', box: 'Box plot (quartiles)' };
+const GT = { line: 'Line (match by match)', avg: `Moving average (last ${GRAPH_ROLL})`, cum: 'Running total', hist: 'Histogram (classes)', box: 'Box plot (quartiles)',
+  bars: 'Bars (number of matches)', pie: 'Pie (share of matches)', roll: `Last ${GRAPH_WIN_ROLL} matches`, since: 'Since the first match', two: 'Wins and defeats', lead: 'Lead (wins − defeats)', count: 'Wins and defeats (count)', rate: 'Win rate (%)' };
+const GROUP_TYPES = ['count', 'rate'];
 const GRAPH_VARS = {
-  result:     { kind: 'result', label: 'Wins vs defeats', fixed: 'Bars (number of matches)' },
-  winrate:    { kind: 'winrate', label: 'Win rate over time', fixed: `Line (last ${GRAPH_WIN_ROLL} matches)` },
-  running:    { kind: 'running', label: 'Wins and defeats, running total', fixed: 'Two lines (running count)' },
+  result:     { kind: 'result', label: 'Wins vs defeats', types: ['bars', 'pie'] },
+  winrate:    { kind: 'winrate', label: 'Win rate over time', types: ['roll', 'since'] },
+  running:    { kind: 'running', label: 'Wins and defeats, running total', types: ['two', 'lead'] },
   totalRP:    { kind: 'num', label: 'RP per match', unit: 'RP', get: m => m.totalRP, types: ['line', 'avg', 'cum', 'hist', 'box'] },
   netSL:      { kind: 'num', label: 'Net SL per match', unit: 'SL', get: m => m.netSL, types: ['line', 'avg', 'cum', 'hist', 'box'] },
   timeMin:    { kind: 'num', label: 'Time played (min)', unit: 'min', get: gMin, types: ['line', 'avg', 'cum', 'hist', 'box'] },
   slPerMin:   { kind: 'num', label: 'Net SL per minute played', unit: 'SL/min', get: m => (m.timeSec > 0 ? m.netSL / (m.timeSec / 60) : null), types: ['line', 'avg', 'hist', 'box'] },
   rpPerMin:   { kind: 'num', label: 'RP per minute played', unit: 'RP/min', get: m => (m.timeSec > 0 ? m.totalRP / (m.timeSec / 60) : null), types: ['line', 'avg', 'hist', 'box'] },
-  byCategory: { kind: 'group', label: 'Battle type', key: m => m.category, fixed: 'Bars (wins and defeats)' },
-  byMode:     { kind: 'group', label: 'Game mode', key: m => m.mode, fixed: 'Bars (wins and defeats)' },
-  byMap:      { kind: 'group', label: 'Map', key: m => m.mission, fixed: `Bars (top ${GRAPH_TOP} maps)` }
+  byCategory: { kind: 'group', label: 'Battle type', key: m => m.category, types: GROUP_TYPES },
+  byMode:     { kind: 'group', label: 'Game mode', key: m => m.mode, types: GROUP_TYPES },
+  byMap:      { kind: 'group', label: 'Map', key: m => m.mission, types: GROUP_TYPES }
 };
 let graphMatches = [], graphTypesFor = null, graphDrawnW = 0;
 
@@ -84,17 +86,17 @@ function gPoints(vals, cols) {
   return out;
 }
 
-// The "Graph type" box follows the variable: numeric ones offer five views, the others have one fixed view.
+// The "Graph type" box follows the variable. Every choice has at least two views, so the box is never greyed out.
 function graphSyncTypes(varKey, spec) {
   const typeSel = document.getElementById('graphType');
   if (graphTypesFor !== varKey) {
-    const keep = typeSel.value, list = spec.kind === 'num' ? spec.types.map(t => [t, GT[t]]) : [['fixed', spec.fixed]];
+    const keep = typeSel.value, list = spec.types.map(t => [t, GT[t]]);
     typeSel.textContent = '';
     list.forEach(([v, text]) => { const o = document.createElement('option'); o.value = v; o.textContent = text; typeSel.appendChild(o); });
     if (list.some(([v]) => v === keep)) typeSel.value = keep;
     graphTypesFor = varKey;
   }
-  typeSel.disabled = spec.kind !== 'num';
+  typeSel.disabled = false;
   return typeSel.value;
 }
 
@@ -109,7 +111,7 @@ function drawGraph() {
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888';
   const text = css('--text'), dim = css('--dim'), line = css('--border'), accent = css('--accent'), win = css('--win'), loss = css('--loss');
   const n0 = graphMatches.length, rows = spec.kind === 'group' ? graphGroups(graphMatches, spec.key).slice(0, GRAPH_TOP) : [];
-  const rowH = narrow ? 50 : 44, T = 14, B = narrow ? 64 : 48;
+  const rowH = spec.kind === 'group' && type === 'rate' ? (narrow ? 42 : 38) : (narrow ? 50 : 44), T = 14, B = narrow ? 64 : 48;
   const H = spec.kind === 'group' && n0 ? T + rows.length * rowH + 40 : Math.round(W * (narrow ? 0.8 : 0.44));
   cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px';
   const g = cv.getContext('2d'); g.scale(dpr, dpr);
@@ -137,6 +139,7 @@ function drawGraph() {
     L = Math.max(44, Math.ceil(Math.max(...labels.map(l => g.measureText(l[1]).width))) + 16); pw = W - L - R;
     g.strokeStyle = line;
     labels.forEach(([v, s]) => { const y = Y(v, sc.lo, sc.hi); g.beginPath(); g.moveTo(L, y); g.lineTo(L + pw, y); g.stroke(); put(s, L - 6, y + 4, 'right'); });
+    if (sc.lo < 0 && sc.hi > 0) { g.globalAlpha = 0.55; g.strokeStyle = text; const y0 = Y(0, sc.lo, sc.hi); g.beginPath(); g.moveTo(L, y0); g.lineTo(L + pw, y0); g.stroke(); g.globalAlpha = 1; }   // the zero line, when values go below it
     g.strokeStyle = text; g.beginPath(); g.moveTo(L, T); g.lineTo(L, T + ph); g.lineTo(L + pw, T + ph); g.stroke();
     axisTitle(xLabel);
   };
@@ -159,36 +162,78 @@ function drawGraph() {
   const pctOf = (a, b) => (b ? (a / b * 100).toFixed(1) + '%' : '—');
 
   if (spec.kind === 'result') {
-    const w = graphMatches.filter(m => m.result === 'Victory').length, l = n0 - w, sc = gNice(0, Math.max(w, l, 1));
-    frameY(sc, 'Result (number of matches)');
-    bar(L + pw * 0.15, pw * 0.3, w, sc, win, w); bar(L + pw * 0.55, pw * 0.3, l, sc, loss, l);
-    put('Victory', L + pw * 0.3, T + ph + 18); put('Defeat', L + pw * 0.7, T + ph + 18);
+    const w = graphMatches.filter(m => m.result === 'Victory').length, l = n0 - w;
+    if (type === 'pie') {
+      const legendH = narrow ? 46 : 0, free = H - T - 12 - legendH, r = Math.max(30, Math.min(free / 2, narrow ? W / 2 - 24 : W * 0.22)), cx = narrow ? W / 2 : W * 0.34, cy = T + free / 2;
+      let a0 = -Math.PI / 2;
+      [[w, win], [l, loss]].forEach(([v, color]) => {
+        if (!v) return;
+        const a1 = a0 + v / n0 * Math.PI * 2;
+        g.fillStyle = color; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, r, a0, a1); g.closePath(); g.fill(); g.strokeStyle = css('--bg'); g.stroke();
+        if (v / n0 >= 0.06) { const am = (a0 + a1) / 2; put(pctOf(v, n0), cx + Math.cos(am) * r * 0.62, cy + Math.sin(am) * r * 0.62 + 4, 'center', css('--bg')); }
+        a0 = a1;
+      });
+      [[win, 'Victory', w], [loss, 'Defeat', l]].forEach(([color, name, v], i) => {
+        const lx = narrow ? W / 2 - 80 : cx + r + 40, ly = narrow ? cy + r + 22 + i * 18 : cy - 12 + i * 26;
+        g.fillStyle = color; g.fillRect(lx, ly - 10, 12, 12); put(`${name} ${v.toLocaleString()} (${pctOf(v, n0)})`, lx + 20, ly, 'left');
+      });
+    } else {
+      const sc = gNice(0, Math.max(w, l, 1));
+      frameY(sc, 'Result (number of matches)');
+      bar(L + pw * 0.15, pw * 0.3, w, sc, win, w); bar(L + pw * 0.55, pw * 0.3, l, sc, loss, l);
+      put('Victory', L + pw * 0.3, T + ph + 18); put('Defeat', L + pw * 0.7, T + ph + 18);
+    }
     label(`n = ${n0.toLocaleString()} matches · victories ${w.toLocaleString()} (${pctOf(w, n0)}) · defeats ${l.toLocaleString()}`); return;
   }
   if (spec.kind === 'winrate') {
-    const w = Math.min(GRAPH_WIN_ROLL, n0), won = graphMatches.map(m => (m.result === 'Victory' ? 100 : 0)), r = gRoll(won, w), all = won.reduce((a, v) => a + v, 0) / n0;
-    const sc = { lo: 0, hi: 100, step: 25 };
-    frameY(sc, `Match number (win rate of the last ${w} matches up to it)`, v => v + '%');
+    const won = graphMatches.map(m => (m.result === 'Victory' ? 100 : 0)), all = won.reduce((a, v) => a + v, 0) / n0, since = type === 'since', w = since ? 0 : Math.min(GRAPH_WIN_ROLL, n0), sc = { lo: 0, hi: 100, step: 25 };
+    let r; if (since) { r = []; let s = 0; won.forEach((v, i) => { s += v; r.push(s / (i + 1)); }); } else r = gRoll(won, w);
+    frameY(sc, since ? 'Match number (win rate from the first match up to it)' : `Match number (win rate of the last ${w} matches up to it)`, v => v + '%');
     g.strokeStyle = dim; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(L, Y(all, 0, 100)); g.lineTo(L + pw, Y(all, 0, 100)); g.stroke(); g.setLineDash([]);
-    path(r, sc, n0, w - 1, accent); xTicks(n0);
+    path(r, sc, n0, since ? 0 : w - 1, accent); xTicks(n0);
+    if (since) { label(`n = ${n0.toLocaleString()} matches · win rate since the first match ends at ${r[r.length - 1].toFixed(1)}% (dashed line: overall) · it swings widely over the first matches`); return; }
     const st = gStats(r);
     label(`n = ${n0.toLocaleString()} matches · overall ${all.toFixed(1)}% (dashed line) · rolling window ${w} · lowest ${st.mn.toFixed(0)}% · highest ${st.mx.toFixed(0)}%` + (n0 < GRAPH_WIN_ROLL ? ' · fewer matches than the window' : '')); return;
   }
   if (spec.kind === 'running') {
     let w = 0, l = 0; const wv = [], lv = [];
     graphMatches.forEach(m => { if (m.result === 'Victory') w++; else l++; wv.push(w); lv.push(l); });
+    const sign = v => (v >= 0 ? '+' : '') + v;
+    if (type === 'lead') {
+      const lead = wv.map((v, i) => v - lv[i]); let lo = 0, hi = 0, atHi = 0, atLo = 0;
+      lead.forEach((v, i) => { if (v > hi) { hi = v; atHi = i; } if (v < lo) { lo = v; atLo = i; } });
+      const sc = gNice(lo, hi);
+      frameY(sc, 'Match number (victories minus defeats so far)'); path(lead, sc, n0, 0, accent); xTicks(n0);
+      label(`n = ${n0.toLocaleString()} matches · final lead ${sign(w - l)} · biggest lead ${hi > 0 ? '+' + hi + ' at match ' + (atHi + 1) : 'none'} · biggest deficit ${lo < 0 ? lo + ' at match ' + (atLo + 1) : 'none'}`); return;
+    }
     const sc = gNice(0, Math.max(w, l, 1));
     frameY(sc, 'Match number (order in the log)');
     path(lv, sc, n0, 0, loss); path(wv, sc, n0, 0, win); xTicks(n0);
     put('Victories ' + w.toLocaleString(), L + 8, T + 12, 'left', win); put('Defeats ' + l.toLocaleString(), L + 8, T + 28, 'left', loss);
-    label(`n = ${n0.toLocaleString()} matches · victories ${w.toLocaleString()} · defeats ${l.toLocaleString()} · lead ${(w - l >= 0 ? '+' : '') + (w - l)}`); return;
+    label(`n = ${n0.toLocaleString()} matches · victories ${w.toLocaleString()} · defeats ${l.toLocaleString()} · lead ${sign(w - l)}`); return;
   }
   if (spec.kind === 'group') {
-    const all = graphGroups(graphMatches, spec.key), mx = Math.max(...rows.map(r => Math.max(r.w, r.l)), 1), x0 = 10, bw = W - x0 - 56, bh = narrow ? 10 : 9;
+    const all = graphGroups(graphMatches, spec.key), x0 = 10, shown = rows.reduce((a, r) => a + r.n, 0);
+    const head = `${rows.length} of ${all.length} ${spec.label.toLowerCase()}${all.length === 1 ? '' : 's'} shown (most played first) · ${shown.toLocaleString()} of ${n0.toLocaleString()} matches · `;
+    const fit = (name, room) => { while (name.length > 3 && g.measureText(name).width > room) name = name.slice(0, -2) + '…'; return name; };
+    if (type === 'rate') {
+      const overall = graphMatches.filter(m => m.result === 'Victory').length / n0 * 100, bw = W - x0 - 130, bh = narrow ? 12 : 11, gx = pc => x0 + pc / 100 * bw, gy = T + rows.length * rowH;
+      g.strokeStyle = line;
+      [0, 25, 50, 75, 100].forEach(pc => { g.beginPath(); g.moveTo(gx(pc), T); g.lineTo(gx(pc), gy); g.stroke(); put(pc + '%', Math.min(Math.max(gx(pc), 14), W - 14), gy + 14, 'center', dim); });
+      rows.forEach((r, i) => {
+        const y = T + i * rowH, pc = r.w / r.n * 100;
+        put(fit(r.name, W - x0 - 20), x0, y + 12, 'left');
+        g.fillStyle = win; g.fillRect(x0, y + 18, Math.max(pc ? 2 : 0, pc / 100 * bw), bh);
+        put(`${pc.toFixed(1)}% (${r.w} of ${r.n})`, x0 + pc / 100 * bw + 6, y + 18 + bh - 1, 'left');
+      });
+      g.strokeStyle = text; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(gx(overall), T); g.lineTo(gx(overall), gy); g.stroke(); g.setLineDash([]);
+      put(`overall ${overall.toFixed(1)}% (dashed line)`, W / 2, gy + 32, 'center', dim);
+      label(head + 'win rate per group, overall ' + overall.toFixed(1) + '% · ' + rows.map(r => `${r.name}: ${pctOf(r.w, r.n)} won (${r.w} of ${r.n})`).join('; ')); return;
+    }
+    const mx = Math.max(...rows.map(r => Math.max(r.w, r.l)), 1), bw = W - x0 - 56, bh = narrow ? 10 : 9;
     rows.forEach((r, i) => {
       const y = T + i * rowH;
-      let name = r.name; while (name.length > 3 && g.measureText(name).width > W - x0 - 90) name = name.slice(0, -2) + '…';
-      put(name, x0, y + 12, 'left'); put(pctOf(r.w, r.n) + ' won', W - 8, y + 12, 'right', dim);
+      put(fit(r.name, W - x0 - 90), x0, y + 12, 'left'); put(pctOf(r.w, r.n) + ' won', W - 8, y + 12, 'right', dim);
       [[r.w, win], [r.l, loss]].forEach(([v, color], k) => {
         const yy = y + 18 + k * (bh + 3), w = Math.max(v ? 2 : 0, v / mx * bw);
         g.fillStyle = color; g.fillRect(x0, yy, w, bh); put(String(v), x0 + w + 5, yy + bh - 1, 'left');
@@ -196,8 +241,7 @@ function drawGraph() {
     });
     const ly = T + rows.length * rowH + 14;
     g.fillStyle = win; g.fillRect(x0, ly - 9, 12, 12); put('Victory', x0 + 18, ly + 1, 'left'); g.fillStyle = loss; g.fillRect(x0 + 90, ly - 9, 12, 12); put('Defeat', x0 + 108, ly + 1, 'left');
-    const shown = rows.reduce((a, r) => a + r.n, 0);
-    label(`${rows.length} of ${all.length} ${spec.label.toLowerCase()}${all.length === 1 ? '' : 's'} shown (most played first) · ${shown.toLocaleString()} of ${n0.toLocaleString()} matches · ` + rows.map(r => `${r.name}: ${r.w} won, ${r.l} lost`).join('; ')); return;
+    label(head + rows.map(r => `${r.name}: ${r.w} won, ${r.l} lost`).join('; ')); return;
   }
 
   // numeric, one value per match

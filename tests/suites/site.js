@@ -86,7 +86,11 @@ exports.run = async ({ browser, base, t }) => {
   await dev.reload(); await dev.waitForSelector('#loadExampleBtn');
   const before = await devSees();
   t.check('the dev site starts empty: no archive, no saved session, no saved look', before.ids === 0 && before.saved === null && before.look === null, JSON.stringify(before));
-  t.check('…and its page is not showing stable\'s results or look', !(await dev.isVisible('#results')) && (await dev.evaluate(() => getComputedStyle(document.body).backgroundColor)) !== (await stable.evaluate(() => getComputedStyle(document.body).backgroundColor)));
+  // The look is compared through the theme's own colour variable, not the body's computed background: that one fades over 0.15 s, and a page in a
+  // background tab renders hardly any frames, so its fade can still be at the start when it is read.
+  const bgVar = p => p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
+  const [devBgVar, stableBgVar] = [await bgVar(dev), await bgVar(stable)];
+  t.check('…and its page is not showing stable\'s results or look', !(await dev.isVisible('#results')) && devBgVar !== stableBgVar, JSON.stringify({ dev: devBgVar, stable: stableBgVar }));
   t.check('stable\'s data is under its original names, the dev site\'s under its own', await stable.evaluate(() => Object.keys(localStorage).every(k => !k.startsWith('wtSessionReadoutDev.'))) && before.legacyKeys > 0);
 
   await dev.click('#loadExampleBtn');

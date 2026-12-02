@@ -77,6 +77,21 @@ function renderMatchRows() {
 function expandAllMatchRows() { matchRowsShown = Math.max(matchRowItems.length, MATCH_ROWS_FIRST); renderMatchRows(); }
 window.addEventListener('beforeprint', () => { if (matchRowsShown < matchRowItems.length) expandAllMatchRows(); }); // a printout must have every match
 
+/* ---------- The graph bundle ---------- */
+// dist/graph.js is not part of a first visit: the page only names it (a <script type="text/plain" id="graphSrc"> that no browser fetches,
+// which keeps its ?v= hash current and gets it into the offline cache). The first Analyze adds a real script tag for it; when it has loaded
+// it draws the analysis that is already there. Nothing else in this file needs it (see the typeof checks).
+function loadGraph() {
+  if (typeof setGraphMatches === 'function' || document.getElementById('graphScript')) return;
+  const tag = document.getElementById('graphSrc'), note = document.getElementById('graphNote');
+  if (!tag || !note) return;
+  note.textContent = 'Loading the graph…';
+  const s = document.createElement('script');
+  s.id = 'graphScript'; s.src = tag.getAttribute('src');
+  s.onerror = () => { s.remove(); note.textContent = 'The graph could not be loaded. Check your connection, then click Analyze again.'; };
+  document.head.appendChild(s);
+}
+
 /* ---------- Analyze ---------- */
 // Depends on: esc (util.js), parseLog (parser.js), computeCategoryStats (math.js),
 // loadGoalFieldsFromCategory/computeGoalOutputs (goal-calculator.js).
@@ -184,7 +199,7 @@ function analyze() {
     <tr><th>Module / progress</th><th class="num">RP Earned</th></tr>
     ${progressRows || '<tr><td colspan="2" class="note">No research progress entries found</td></tr>'}`;
 
-  if (typeof setGraphMatches === 'function') setGraphMatches(matches);   // the graph bundle is deferred; it picks up this analysis itself if it loads later
+  if (typeof setGraphMatches === 'function') setGraphMatches(matches); else loadGraph();   // the graph bundle is fetched the first time there is something to graph
 
   const kept = new Set(matches); // a Set: indexOf() here made the table O(n²) for big sessions
   matchRowItems = all.map(m => [m, !kept.has(m)]);

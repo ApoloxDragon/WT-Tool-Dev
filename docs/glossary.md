@@ -24,6 +24,8 @@
 
 **Histogram** — a graph that counts how many matches fall in each band (class) of values. The number of classes follows Sturges' rule; see [The graph](graph-guide.md).
 
+**Pie chart** — a circle split into slices whose sizes are shares of a total (in the graph: victories and defeats as a share of all matches).
+
 **IndexedDB** — the browser database the archive lives in.
 
 **Median / quartiles / IQR** — the median is the middle value; Q1 and Q3 are the values a quarter and three quarters of the way up the sorted list; the IQR is Q3 − Q1. They describe the middle half of your matches.

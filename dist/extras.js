@@ -403,7 +403,7 @@ const TUTORIAL_STEPS = {
       text: 'Overall totals for the matches in this session, followed by a table splitting them by battle type.' },
     { target: '#graphSection', title: '5 · Graph',
       hiddenText: 'After Analyze, a graph of your matches appears here.',
-      text: 'Pick what to graph — wins and defeats, win rate over time, RP, net SL or time per match (or per minute), or results per battle type, mode or map — and how to draw it: a line, a moving average, a running total, a histogram or a box plot. The line under the graph gives n, min, max, mean, median and standard deviation.' },
+      text: 'Pick what to graph — wins and defeats, win rate over time, RP, net SL or time per match (or per minute), or results per battle type, mode or map — and how to draw it with the Graph type box (bars or a pie, a line, a moving average, a running total, a histogram, a box plot — every choice has at least two views). The line under the graph gives the exact numbers, such as n, min, max, mean, median and standard deviation.' },
     { target: '#goalCalcSection', title: '6 · Goal calculator',
       hiddenText: 'After Analyze, the goal calculator appears here.',
       text: 'Estimates how many matches you need to reach an RP or SL goal, based on your own win and loss averages. Choose which battle type to load averages from, enter what you still need, and toggle the +30% RP booster if you use one.' },

@@ -7,19 +7,36 @@ You make two choices: **What to graph** and **Graph type**.
 ## What to graph
 
 **Results**
-- **Wins vs defeats (count)** — two bars: matches won and matches lost.
-- **Win rate over time** — the win rate of the last 20 matches, drawn match by match. A dashed line marks your overall win rate, so you can see when you were above or below it.
-- **Running wins and defeats** — two lines that climb as the matches go by: wins in green, defeats in red. The gap between them is your lead.
+- **Wins vs defeats (count)** — matches won and matches lost.
+- **Win rate over time** — your win rate match by match. A dashed line marks your overall win rate, so you can see when you were above or below it.
+- **Running wins and defeats** — wins and defeats as the matches go by.
 
 **Per match** (one value for each match)
 - **RP per match**, **Net SL per match**, **Time played (minutes)**.
 - **Net SL per minute played** and **RP per minute played** — how fast a match paid, which makes short and long matches comparable. A match with no recorded time is left out of these (and the time views); the line under the graph then says "n = 296 of 300 matches".
 
 **By group** (wins and defeats side by side for each group)
-- **Results per battle type**, **Results per game mode** and **Results on top 10 maps**. Each group has a green bar (victories) and a red bar (defeats), the number at the end of each bar, and the share of matches won. Groups are sorted with the most played first; if there are more than ten, the ten most played are shown and the line under the graph says how many there are.
+- **Results per battle type**, **Results per game mode** and **Results on top 10 maps**. Groups are sorted with the most played first; if there are more than ten, the ten most played are shown and the line under the graph says how many there are.
 
-## Graph type (for the per-match choices)
-The second box is only active for the **Per match** choices. The others have one fixed view.
+## Graph type
+The second box offers a different way to draw the same choice. **Every choice has at least two views**, so the box is never greyed out; the options change when you change the first box (and your last view is kept when the new choice has it).
+
+**Results**
+
+| Choice | Views |
+|---|---|
+| Wins vs defeats (count) | **Bars (number of matches)**: a green bar for victories and a red one for defeats. **Pie (share of matches)**: the same split as slices with percentages. |
+| Win rate over time | **Last 20 matches**: the win rate of the 20 matches up to each point (shows form). **Since the first match**: the win rate from the start up to each point (swings widely at first, then settles on your overall rate). |
+| Running wins and defeats | **Wins and defeats**: two lines that climb, green for wins, red for defeats. **Lead (wins − defeats)**: one line for the gap; above zero you have won more than you lost. |
+
+**By group** (battle type, game mode, top 10 maps)
+
+| View | What it shows |
+|---|---|
+| **Wins and defeats (count)** | Two bars per group, green for victories and red for defeats, with the number at the end of each bar and the share won. |
+| **Win rate (%)** | One bar per group showing the share of its matches that were won, with "wins of matches" at the end and a dashed line at your overall win rate. |
+
+**Per match** (one value for each match)
 
 | Type | What it shows | Use it to |
 |---|---|---|
@@ -43,6 +60,7 @@ For every per-match graph the line under it gives:
 - **Moving average** — the average of the last 10 matches (fewer if you have fewer than 10). **Win rate over time** uses the last 20.
 
 ## Good to know
+- **It loads when you first click Analyze.** The graph's code is a separate small file that the page only fetches the first time there is something to graph, so it does not slow down opening the page. After that it is saved for offline use. If it cannot be fetched, the line under the graph says so and clicking **Analyze** again retries.
 - **Repeats are not counted.** The graph uses the same matches as the totals above it.
 - **Only the current session.** The graph covers what you analyzed now (pasted logs plus imported summaries), not the whole archive.
 - **Long logs are fine.** A very long line is drawn with the lowest and highest value of each pixel column, so a spike never disappears; the note says so when it thins the drawing. Hundreds of thousands of matches draw in a fraction of a second.
@@ -52,4 +70,4 @@ For every per-match graph the line under it gives:
 - **Screen readers.** The graph has a text description that repeats the numbers from the line under it.
 
 ## Phone
-On a phone the two boxes stack, the labels are larger and long axis titles wrap onto two lines. The group graphs are drawn top to bottom, one group per row, so the names stay readable.
+On a phone the two boxes stack, the labels are larger and long axis titles wrap onto two lines. The group graphs are drawn top to bottom, one group per row, so the names stay readable, and the pie puts its key underneath.

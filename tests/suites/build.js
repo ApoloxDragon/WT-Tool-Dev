@@ -8,7 +8,8 @@ const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const gz = s => zlib.gzipSync(Buffer.from(s)).length;
 const UNBUNDLED = ['load-guard', 'appearance-core', 'archive-worker', 'dev-mode']; // deliberately separate files
 const CORE = { 'wt-log-analyzer.html': 'app-basic.js', 'advanced.html': 'app-advanced.js' };
-const DEFERRED = { 'wt-log-analyzer.html': ['dist/extras.js', 'dist/graph.js'], 'advanced.html': ['dist/extras.js'] }; // loaded with `defer`, after the core
+const DEFERRED = { 'wt-log-analyzer.html': ['dist/extras.js'], 'advanced.html': ['dist/extras.js'] }; // loaded with `defer`, after the core
+const LAZY = { 'wt-log-analyzer.html': ['dist/graph.js'], 'advanced.html': [] };                    // only named in the page (type="text/plain", never fetched); main.js adds the real tag on the first Analyze
 
 exports.run = async ({ t, distStale = [] }) => {
   t.scope('build › freshness');
@@ -21,7 +22,8 @@ exports.run = async ({ t, distStale = [] }) => {
     const html = read(page);
     const head = html.slice(0, html.indexOf('</head>'));
     const scripts = [...html.matchAll(/<script src="([^"]+)"([^>]*)><\/script>/g)].map(m => ({ src: m[1].replace(/\?v=[0-9a-f]+$/, ''), attrs: m[2].trim(), raw: m[1] }));
-    t.check(`${page}: loads exactly load-guard, appearance-core, the core bundle and the deferred bundles (${DEFERRED[page].join(', ')})`, JSON.stringify(scripts.map(s => s.src)) === JSON.stringify(['javascript/load-guard.js', 'javascript/appearance-core.js', 'dist/' + CORE[page], ...DEFERRED[page]]), scripts.map(s => s.src).join(', '));
+    t.check(`${page}: names exactly load-guard, appearance-core, the core bundle, the deferred bundles (${DEFERRED[page].join(', ')}) and the lazy ones (${LAZY[page].join(', ') || 'none'})`, JSON.stringify(scripts.map(s => s.src)) === JSON.stringify(['javascript/load-guard.js', 'javascript/appearance-core.js', 'dist/' + CORE[page], ...DEFERRED[page], ...LAZY[page]]), scripts.map(s => s.src).join(', '));
+    t.check(`${page}: a lazy bundle is only named (type="text/plain", so the browser never fetches it on a first visit), never loaded or deferred`, scripts.filter(s => LAZY[page].includes(s.src)).every(s => /type="text\/plain"/.test(s.attrs) && !/defer|async/.test(s.attrs)), JSON.stringify(scripts.map(s => s.attrs)));
     t.check(`${page}: the two small look/guard scripts come before the stylesheet, so they run before the first paint`, head.indexOf('load-guard.js') > -1 && head.indexOf('load-guard.js') < head.indexOf('appearance-core.js') && head.indexOf('appearance-core.js') < head.indexOf('css/styles.css'));
     t.check(`${page}: only the deferred bundles are deferred (the core must run in order, right away)`, scripts.every(s => (s.attrs === 'defer') === DEFERRED[page].includes(s.src)), JSON.stringify(scripts.map(s => s.attrs)));
     t.check(`${page}: each bundle URL carries the hash of its content (a changed bundle is a new URL)`, scripts.filter(s => s.src.startsWith('dist/')).every(s => s.raw.endsWith('?v=' + crypto.createHash('sha256').update(read(s.src)).digest('hex').slice(0, 8))));
