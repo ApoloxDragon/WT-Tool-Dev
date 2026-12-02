@@ -12,7 +12,7 @@
  *     stable site lives on the same origin).
  *   - It only handles same-origin GET requests inside its own folder. Everything else is left alone.
  *   - If caching the app fails for any reason, installation fails and the site simply keeps working from the network. */
-const VERSION = '2c8e90357f';
+const VERSION = '835be95aff';
 const PRECACHE = [
   "index.html",
   "wt-log-analyzer.html",
@@ -29,7 +29,7 @@ const PRECACHE = [
   "javascript/detail-parser.js",
   "dist/app-basic.js?v=3336a043",
   "dist/extras.js?v=9a3b6421",
-  "dist/graph.js?v=49b480ba",
+  "dist/graph.js?v=5f46ba67",
   "dist/app-advanced.js?v=bd6c01b0"
 ];
 

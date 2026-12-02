@@ -149,6 +149,15 @@ exports.run = async ({ browser, base, t }) => {
   t.check('the canvas has a text alternative that carries the numbers', /n = \d/.test(await page.$eval('#graphCanvas', e => e.getAttribute('aria-label'))) && (await page.$eval('#graphCanvas', e => e.getAttribute('role'))) === 'img');
 
   /* ---------- redraws ---------- */
+  t.scope('graph › nothing is cut off');
+  const edgeInk = () => page.evaluate(() => { const cv = document.getElementById('graphCanvas'), g = cv.getContext('2d'), w = cv.width, h = cv.height, l = g.getImageData(0, 0, 1, h).data, r = g.getImageData(w - 1, 0, 1, h).data; let n = 0; for (let i = 3; i < l.length; i += 4) { if (l[i]) n++; if (r[i]) n++; } return n; });
+  const cut = [];
+  for (const v of await page.$$eval('#graphVar option', o => o.map(x => x.value))) {
+    await page.selectOption('#graphVar', v);
+    for (const ty of await page.$$eval('#graphType option', o => o.map(x => x.value))) { await pick(page, v, ty); if ((await edgeInk()) > 0) cut.push(v + '/' + ty); }
+  }
+  t.check('at the normal width no label or bar touches the left or right edge of the canvas (nothing is cut off), for every choice and view', cut.length === 0, cut.join(', '));
+
   t.scope('graph › redraw');
   await pick(page, 'netSL', 'hist');
   const w1 = await page.$eval('#graphCanvas', e => e.clientWidth);

@@ -121,6 +121,8 @@ function drawGraph() {
   let L = 62; const R = 16, ph = H - T - B;
   let pw = W - L - R;
   const put = (s, x, y, al, color) => { g.fillStyle = color || text; g.textAlign = al || 'center'; g.fillText(s, x, y); };
+  // a tick label is centred under its tick, but is pulled in (right- or left-aligned) when centring would push it off the canvas edge
+  const tick = (s, x, y) => { const hw = g.measureText(String(s)).width / 2; put(s, Math.min(Math.max(x, hw + 1), W - hw - 1), y); };
   // an axis title that does not fit on one line wraps onto two (it sits under the tick labels)
   const axisTitle = s => {
     const lines = []; let cur = '';
@@ -144,7 +146,7 @@ function drawGraph() {
     if (label !== '' && label != null) put(label, x + w / 2, y0 - h - 4);
   };
   const xAt = (i, n) => L + (n === 1 ? 0.5 : i / (n - 1)) * pw;
-  const xTicks = n => { const k = Math.min(n, 6, Math.max(2, Math.floor(pw / 64))); for (let t = 0; t < k; t++) { const i = Math.round(t * (n - 1) / Math.max(1, k - 1)); put(i + 1, xAt(i, n), T + ph + 16); } };
+  const xTicks = n => { const k = Math.min(n, 6, Math.max(2, Math.floor(pw / 64))); for (let t = 0; t < k; t++) { const i = Math.round(t * (n - 1) / Math.max(1, k - 1)); tick(i + 1, xAt(i, n), T + ph + 16); } };
   // a polyline through [index, value] points; dots when there are few matches
   const path = (vals, sc, n, offset, color, width) => {
     const p = gPoints(vals, Math.floor(pw));
@@ -210,9 +212,9 @@ function drawGraph() {
     const bw = pw / c.k, every = Math.ceil(c.k / Math.max(2, Math.floor(pw / 70)));   // a class boundary label needs about 70 px
     c.fi.forEach((f, i) => {
       bar(L + i * bw + 1, bw - 2, f, sc, accent, f || '');
-      if (i % every === 0) put(gFmt(c.mn + i * c.c), L + i * bw, T + ph + 16);
+      if (i % every === 0) tick(gFmt(c.mn + i * c.c), L + i * bw, T + ph + 16);
     });
-    if (c.k % every === 0) put(gFmt(c.mx), L + pw, T + ph + 16);
+    if (c.k % every === 0) tick(gFmt(c.mx), L + pw, T + ph + 16);
     label(`${head} · ${c.k} classes of width ${gFmt(c.c)} (A ÷ k, not rounded)`);
   } else if (type === 'box') {
     // whiskers reach the furthest value within 1.5 × IQR of the box; anything beyond is an outlier dot
