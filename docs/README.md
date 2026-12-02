@@ -13,6 +13,7 @@ Welcome. **WT Session Readout** turns the match logs you copy out of War Thunder
 | Understand the ideas behind the numbers | [Key concepts](concepts.md) |
 | Follow a worked example with real numbers | [Walkthrough: your first session](first-session-walkthrough.md) |
 | Learn every part of the main page | [The Basic view](basic-view.md) |
+| Graph your matches (line, histogram, box plot, results per map…) | [The graph](graph-guide.md) |
 | Estimate how many matches a goal needs | [The goal calculator in depth](goal-calculator-guide.md) |
 | Group matches by game mode | [Battle-type categories](categories-guide.md) |
 | Dig into one match, compare maps and vehicles, manage storage | [The Advanced view](advanced-view.md), [Reading a match's detail](match-detail-guide.md), [Insights explained](insights-guide.md) |

@@ -22,9 +22,15 @@
 
 **Export Raw** — the lossless backup of your archive's original match text.
 
+**Histogram** — a graph that counts how many matches fall in each band (class) of values. The number of classes follows Sturges' rule; see [The graph](graph-guide.md).
+
 **IndexedDB** — the browser database the archive lives in.
 
+**Median / quartiles / IQR** — the median is the middle value; Q1 and Q3 are the values a quarter and three quarters of the way up the sorted list; the IQR is Q3 − Q1. They describe the middle half of your matches.
+
 **Minimal export** — a compact summary-only file for carrying totals between sessions.
+
+**Moving average** — the average of the last few matches (10 in the graph), which smooths out the ups and downs.
 
 **Net SL** — Silver Lions earned in a match after costs.
 
@@ -35,6 +41,8 @@
 **Research target** — a vehicle you were unlocking; "RP by research target" totals RP toward each.
 
 **RP / SL** — Research Points / Silver Lions, War Thunder's research and money currencies.
+
+**Standard deviation** — a measure of spread: roughly how far a typical match is from the mean (the graph uses the sample version, dividing by n − 1).
 
 **Service worker** — the browser feature that lets the site cache itself for offline use and instant return visits.
 

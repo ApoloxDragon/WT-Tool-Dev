@@ -399,6 +399,7 @@ details.rules-toggle summary {
   tr.dupe { display: none; } /* repeated matches are excluded from every total, so they are left out of the printout too */
   tr { break-inside: avoid; }
   .match-table-wrap, .match-table-wrap.tall { max-height: none !important; overflow: visible !important; }
+  .graph-controls { display: none !important; } /* the graph stays in the printout; the boxes that choose it do not */
 }
 
 /* View switch (Basic <-> Advanced) */

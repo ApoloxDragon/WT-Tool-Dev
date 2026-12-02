@@ -83,17 +83,29 @@
           <div class="goal-field">
             <label for="graphVar">What to graph</label>
             <select id="graphVar">
-              <option value="result">Wins vs defeats (count)</option>
-              <option value="totalRP">RP per match</option>
-              <option value="netSL">Net SL per match</option>
-              <option value="timeMin">Time played (minutes)</option>
+              <optgroup label="Results">
+                <option value="result">Wins vs defeats (count)</option>
+                <option value="winrate">Win rate over time</option>
+                <option value="running">Running wins and defeats</option>
+              </optgroup>
+              <optgroup label="Per match">
+                <option value="totalRP">RP per match</option>
+                <option value="netSL">Net SL per match</option>
+                <option value="timeMin">Time played (minutes)</option>
+                <option value="slPerMin">Net SL per minute played</option>
+                <option value="rpPerMin">RP per minute played</option>
+              </optgroup>
+              <optgroup label="By group">
+                <option value="byCategory">Results per battle type</option>
+                <option value="byMode">Results per game mode</option>
+                <option value="byMap">Results on top 10 maps</option>
+              </optgroup>
             </select>
           </div>
           <div class="goal-field">
             <label for="graphType">Graph type</label>
             <select id="graphType">
-              <option value="line">Line (match by match)</option>
-              <option value="hist">Histogram (frequency classes)</option>
+              <option value="fixed">Bars (number of matches)</option>
             </select>
           </div>
         </div>
@@ -177,7 +189,8 @@
 
 </div>
 
-<script src="dist/app-basic.js?v=9d2a25a7"></script>
-<script src="dist/extras.js?v=699d54f3" defer></script>
+<script src="dist/app-basic.js?v=3336a043"></script>
+<script src="dist/extras.js?v=9a3b6421" defer></script>
+<script src="dist/graph.js?v=49b480ba" defer></script>
 </body>
 </html>

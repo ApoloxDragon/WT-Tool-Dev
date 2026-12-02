@@ -17,6 +17,7 @@ const PAGES = [
   ['first-session-walkthrough.md', 'Walkthrough: your first session'],
   ['reading-your-logs.md', 'Reading your logs'],
   ['basic-view.md', 'The Basic view'],
+  ['graph-guide.md', 'The graph'],
   ['goal-calculator-guide.md', 'The goal calculator in depth'],
   ['categories-guide.md', 'Battle-type categories'],
   ['advanced-view.md', 'The Advanced view'],

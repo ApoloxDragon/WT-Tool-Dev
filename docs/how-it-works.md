@@ -22,7 +22,7 @@ Each match is stored by its Session ID, so the same match can only exist once. C
 Colours are stored as nine values and applied to the page through CSS variables. A tiny script in the page head applies your saved look **before the first paint**, which is why there's no flash of the default theme. Readability is measured with standard contrast ratios.
 
 ## Speed and reliability features
-- **Bundled files.** The pages load one core file each (plus an optional "extras" file), instead of ~15 separate ones.
+- **Bundled files.** The pages load one core file each (plus optional deferred files: the "extras", and on the Basic page the graph), instead of ~15 separate ones.
 - **Load guard.** A tiny script shows *still loading* or *part of this page didn't load* notes with a Reload button.
 - **Background worker.** Compression and insight rollups run off the main thread, with a fallback if workers aren't available.
 - **Service worker (offline cache).** After the first visit the whole app is cached under a version name. Updates wait for you to press **Reload**. It only ever touches caches that start with its own prefix. On `localhost` it's off unless you set a browser setting called *enableServiceWorkerLocally* to true.

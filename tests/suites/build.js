@@ -8,6 +8,7 @@ const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const gz = s => zlib.gzipSync(Buffer.from(s)).length;
 const UNBUNDLED = ['load-guard', 'appearance-core', 'archive-worker', 'dev-mode']; // deliberately separate files
 const CORE = { 'wt-log-analyzer.html': 'app-basic.js', 'advanced.html': 'app-advanced.js' };
+const DEFERRED = { 'wt-log-analyzer.html': ['dist/extras.js', 'dist/graph.js'], 'advanced.html': ['dist/extras.js'] }; // loaded with `defer`, after the core
 
 exports.run = async ({ t, distStale = [] }) => {
   t.scope('build › freshness');
@@ -20,9 +21,9 @@ exports.run = async ({ t, distStale = [] }) => {
     const html = read(page);
     const head = html.slice(0, html.indexOf('</head>'));
     const scripts = [...html.matchAll(/<script src="([^"]+)"([^>]*)><\/script>/g)].map(m => ({ src: m[1].replace(/\?v=[0-9a-f]+$/, ''), attrs: m[2].trim(), raw: m[1] }));
-    t.check(`${page}: loads exactly load-guard, appearance-core, the core bundle and the deferred extras — four scripts`, JSON.stringify(scripts.map(s => s.src)) === JSON.stringify(['javascript/load-guard.js', 'javascript/appearance-core.js', 'dist/' + CORE[page], 'dist/extras.js']), scripts.map(s => s.src).join(', '));
+    t.check(`${page}: loads exactly load-guard, appearance-core, the core bundle and the deferred bundles (${DEFERRED[page].join(', ')})`, JSON.stringify(scripts.map(s => s.src)) === JSON.stringify(['javascript/load-guard.js', 'javascript/appearance-core.js', 'dist/' + CORE[page], ...DEFERRED[page]]), scripts.map(s => s.src).join(', '));
     t.check(`${page}: the two small look/guard scripts come before the stylesheet, so they run before the first paint`, head.indexOf('load-guard.js') > -1 && head.indexOf('load-guard.js') < head.indexOf('appearance-core.js') && head.indexOf('appearance-core.js') < head.indexOf('css/styles.css'));
-    t.check(`${page}: only the extras are deferred (the core must run in order, right away)`, scripts.every(s => (s.attrs === 'defer') === (s.src === 'dist/extras.js')), JSON.stringify(scripts.map(s => s.attrs)));
+    t.check(`${page}: only the deferred bundles are deferred (the core must run in order, right away)`, scripts.every(s => (s.attrs === 'defer') === DEFERRED[page].includes(s.src)), JSON.stringify(scripts.map(s => s.attrs)));
     t.check(`${page}: each bundle URL carries the hash of its content (a changed bundle is a new URL)`, scripts.filter(s => s.src.startsWith('dist/')).every(s => s.raw.endsWith('?v=' + crypto.createHash('sha256').update(read(s.src)).digest('hex').slice(0, 8))));
   }
 
@@ -48,13 +49,14 @@ exports.run = async ({ t, distStale = [] }) => {
 
   t.scope('build › size budgets (gzip, as GitHub Pages serves it)');
   for (const page of PAGES) {
-    const parts = [page, 'css/styles.css', 'javascript/load-guard.js', 'javascript/appearance-core.js', 'dist/' + CORE[page], 'dist/extras.js'];
+    const parts = [page, 'css/styles.css', 'javascript/load-guard.js', 'javascript/appearance-core.js', 'dist/' + CORE[page], ...DEFERRED[page]];
     const total = parts.reduce((a, f) => a + gz(read(f)), 0);
     t.metric(`${page}: first visit, text files (KB gzip ×1000)`, total / 1024 * 1000 / 1000);
     t.check(`${page}: text needed for a first visit is under 64 KB gzipped`, total < 64 * 1024, (total / 1024).toFixed(1) + ' KB');
     t.check(`${page}: the core bundle is under 32 KB gzipped (it gates being usable)`, gz(read('dist/' + CORE[page])) < 32 * 1024, (gz(read('dist/' + CORE[page])) / 1024).toFixed(1) + ' KB');
   }
   t.check('the deferred extras are under 14 KB gzipped', gz(read('dist/extras.js')) < 14 * 1024);
+  t.check('the deferred graph bundle is under 10 KB gzipped', gz(read('dist/graph.js')) < 10 * 1024, (gz(read('dist/graph.js')) / 1024).toFixed(1) + ' KB');
 
   /* ---------- documentation ---------- */
   t.scope('build › documentation (docs/)');

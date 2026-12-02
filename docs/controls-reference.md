@@ -42,6 +42,7 @@ A file note (name of the last file), an **import note** (what was imported or wh
 |---|---|
 | **Overall** | Matches, win rate, total net SL, total RP |
 | **Battle type split** | One row per category |
+| **Graph** | **What to graph** (results, per match, by group) and **Graph type** (line, moving average, running total, histogram, box plot; only for per-match choices). See [The graph](graph-guide.md) |
 | **Goal calculator** | See [The goal calculator in depth](goal-calculator-guide.md) |
 | **RP by research target** | New-vehicle RP, largest first |
 | **Other RP** (collapsed) | Module / progress RP |

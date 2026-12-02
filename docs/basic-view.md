@@ -45,6 +45,9 @@ Four tiles: **Matches** (unique matches counted), **Win rate**, **Total net SL**
 ### Battle type split
 One row per category: matches, wins/losses, win percentage, total net SL, average SL per win and per loss, and total RP.
 
+### Graph
+One graph at a time from the matches counted above: wins and defeats, win rate over time, RP, net SL or time per match (or per minute), or results per battle type, mode or map. For the per-match choices you also pick a line, a moving average, a running total, a histogram or a box plot, and the line under the graph gives n, min, max, mean, median and standard deviation. Full details: [The graph](graph-guide.md).
+
 ### Goal calculator
 *In-depth guide with worked arithmetic: [The goal calculator in depth](goal-calculator-guide.md).*
 

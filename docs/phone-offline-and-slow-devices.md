@@ -18,6 +18,7 @@ Below about **680 pixels** wide the top bar's controls (view switch, tutorial, G
 - The per-match list shows the first 30 matches, then **Show 100 more** / **Show all**, because cards are tall. (On a computer it starts with 200.)
 - The Advanced library scrolls inside its own box so a long archive doesn't make the page endless.
 - The colour panel and the guided tours stay a little more compact so a tour card can sit next to what it points at.
+- The graph's two boxes stack, its labels are larger, long axis titles wrap, and the group graphs are drawn one group per row (see [The graph](graph-guide.md)).
 
 Tip: the **Text size** setting (Colours and text) can make everything larger still.
 

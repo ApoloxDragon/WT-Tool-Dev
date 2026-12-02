@@ -120,6 +120,7 @@ css/styles.css                 Styling (both views)
 dist/app-basic.js              GENERATED bundle: the whole Basic view (do not edit; see Development)
 dist/app-advanced.js           GENERATED bundle: the whole Advanced view
 dist/extras.js                 GENERATED bundle: colour panel, phone menu, tutorials, service-worker registration (loaded after the core)
+dist/graph.js                  GENERATED bundle: the Basic page's graph (loaded after the core, deferred)
 sw.js                          GENERATED service worker (offline use, instant return visits)
 tools/build.js                 The build: concatenates javascript/ into dist/, stamps ?v= hashes, writes sw.js
 tools/sw.template.js           Source of the service worker

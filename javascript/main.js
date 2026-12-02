@@ -184,7 +184,7 @@ function analyze() {
     <tr><th>Module / progress</th><th class="num">RP Earned</th></tr>
     ${progressRows || '<tr><td colspan="2" class="note">No research progress entries found</td></tr>'}`;
 
-  setGraphMatches(matches);
+  if (typeof setGraphMatches === 'function') setGraphMatches(matches);   // the graph bundle is deferred; it picks up this analysis itself if it loads later
 
   const kept = new Set(matches); // a Set: indexOf() here made the table O(n²) for big sessions
   matchRowItems = all.map(m => [m, !kept.has(m)]);
@@ -200,7 +200,7 @@ document.getElementById('clearBtn').addEventListener('click', () => {
   lastMatches = null;
   lastCategoryStats = null;
   matchRowItems = [];
-  clearGraph();
+  if (typeof clearGraph === 'function') clearGraph();
   document.getElementById('matchTableMore').textContent = '';
   importedMatches = [];
   clearState('importedMatches');
